@@ -59,9 +59,16 @@ node bench/bench.js --url http://localhost:3000/json --requests 20000 --workers 
 
 ## Results
 
-See [docs/RESULTS.md](docs/RESULTS.md). The Node.js side was measured on
-x86_64, 2 cores, Node v22; the Rust numbers are filled in by running
-`bash bench/run.sh` on a machine with a Rust toolchain.
+Measured with [oha](https://github.com/hatoo/oha), 50 connections, 10 s per endpoint, on an i7-13700H ([full numbers and caveats](docs/RESULTS.md)):
+
+| Endpoint | Node.js req/s | Rust req/s | Rust p99 vs Node p99 |
+|---|---:|---:|---:|
+| GET /health | 52,514 | **164,925** | 0.94 ms vs 1.90 ms |
+| GET /json | 50,026 | **139,764** | 1.07 ms vs 1.92 ms |
+| GET /compute?n=30 | 50,935 | **115,664** | 1.12 ms vs 1.89 ms |
+| POST /echo | 44,182 | **148,643** | 1.06 ms vs 2.19 ms |
+
+Rust serves 2.3x to 3.4x the requests. Part of that gap is cores: Node runs as one process, and tokio uses every core. The bundled JS client saturates around 15k req/s, so use a native load generator to measure the servers; [RESULTS.md](docs/RESULTS.md) explains this.
 
 ## Notes
 
